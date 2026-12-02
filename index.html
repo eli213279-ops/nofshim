@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>נופשים - ניהול</title>
+<meta name="theme-color" content="#ff4a1c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>body{margin:0;font:18px/1.5 Arial,sans-serif;display:grid;place-items:center;min-height:100vh;color:#555;text-align:center;padding:20px;box-sizing:border-box}</style>
+</head>
+<body>
+<div id="m">טוען את האפליקציה…</div>
+<script>
+// כתובת האפליקציה בגוגל (נשארת אותה כתובת גם כשמעדכנים גרסה)
+var EXEC='https://script.google.com/macros/s/AKfycbyMtvc-pH6pxl96tFNaj5blolobv49fXrtsKCnS04unbqJ2hfLqv155VvQ7J1UF3VgY/exec';
+function SHIM(EXEC,HOME){
+  function call(fn,a){
+    return fetch(EXEC,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,a:a})})
+      .then(function(r){return r.json()})
+      .then(function(j){if(!j.ok)throw new Error(j.e||'שגיאה');
+        var r=j.r;if(fn==='api'&&a[1]==='login'&&r&&typeof r==='object')r.url=HOME;return r});
+  }
+  function mk(s,f){return new Proxy({},{get:function(_,k){
+    if(k==='withSuccessHandler')return function(h){return mk(h,f)};
+    if(k==='withFailureHandler')return function(h){return mk(s,h)};
+    return function(){var a=[].slice.call(arguments);call(k,a).then(function(r){s&&s(r)},function(e){f&&f(e)})}}})}
+  window.google={script:{run:mk()}};
+}
+fetch(EXEC,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:'__html',a:[]})})
+  .then(function(r){return r.json()})
+  .then(function(j){
+    if(!j.ok)throw new Error(j.e);
+    var home=location.href.split('?')[0].split('#')[0];
+    var shim='<script>('+SHIM.toString()+')('+JSON.stringify(EXEC)+','+JSON.stringify(home)+');<\/script>';
+    var html=j.r.replace('<head>','<head>'+shim);
+    document.open();document.write(html);document.close();
+  })
+  .catch(function(e){document.getElementById('m').innerHTML='לא הצלחתי לטעון את האפליקציה.<br>'+String(e&&e.message||e)+'<br><br><button onclick="location.reload()" style="font-size:18px;padding:10px 20px">לנסות שוב</button>'});
+</script>
+</body>
+</html>
