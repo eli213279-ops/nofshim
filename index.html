@@ -31,17 +31,22 @@ function SHIM(EXEC,HOME){
     if(k==='withFailureHandler')return function(h){return mk(s,h)};
     return function(){var a=[].slice.call(arguments);call(k,a).then(function(r){s&&s(r)},function(e){f&&f(e)})}}})}
   window.google={script:{run:mk()}};
+  setTimeout(function(){fetch(EXEC,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:'__html',a:[]})}).then(function(r){return r.json()}).then(function(j){if(j.ok){try{localStorage.setItem('nofesh_html',j.r)}catch(_){}}}).catch(function(){})},3000);
 }
+function boot(src){
+  var home=location.href.split('?')[0].split('#')[0];
+  var shim='<script>('+SHIM.toString()+')('+JSON.stringify(EXEC)+','+JSON.stringify(home)+');<\/script>';
+  var html=src.replace('<head>','<head>'+HEAD+shim);
+  document.open();document.write(html);document.close();
+}
+var cached=null;try{cached=localStorage.getItem('nofesh_html')}catch(_){}
+if(cached){boot(cached)}
+else{
 fetch(EXEC,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:'__html',a:[]})})
   .then(function(r){return r.json()})
-  .then(function(j){
-    if(!j.ok)throw new Error(j.e);
-    var home=location.href.split('?')[0].split('#')[0];
-    var shim='<script>('+SHIM.toString()+')('+JSON.stringify(EXEC)+','+JSON.stringify(home)+');<\/script>';
-    var html=j.r.replace('<head>','<head>'+HEAD+shim);
-    document.open();document.write(html);document.close();
-  })
+  .then(function(j){if(!j.ok)throw new Error(j.e);try{localStorage.setItem('nofesh_html',j.r)}catch(_){}boot(j.r)})
   .catch(function(e){document.getElementById('m').innerHTML='לא הצלחתי לטעון את האפליקציה.<br>'+String(e&&e.message||e)+'<br><br><button onclick="location.reload()" style="font-size:18px;padding:10px 20px">לנסות שוב</button>'});
+}
 </script>
 </body>
 </html>
