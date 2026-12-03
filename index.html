@@ -4,8 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>נופשים - ניהול</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#ff4a1c">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="נופשים">
 <style>body{margin:0;font:18px/1.5 Arial,sans-serif;display:grid;place-items:center;min-height:100vh;color:#555;text-align:center;padding:20px;box-sizing:border-box}</style>
 </head>
 <body>
@@ -13,6 +17,8 @@
 <script>
 // כתובת האפליקציה בגוגל (נשארת אותה כתובת גם כשמעדכנים גרסה)
 var EXEC='https://script.google.com/macros/s/AKfycbyMtvc-pH6pxl96tFNaj5blolobv49fXrtsKCnS04unbqJ2hfLqv155VvQ7J1UF3VgY/exec';
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
+var HEAD='<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#ff4a1c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="נופשים">';
 function SHIM(EXEC,HOME){
   function call(fn,a){
     return fetch(EXEC,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,a:a})})
@@ -32,7 +38,7 @@ fetch(EXEC,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},bo
     if(!j.ok)throw new Error(j.e);
     var home=location.href.split('?')[0].split('#')[0];
     var shim='<script>('+SHIM.toString()+')('+JSON.stringify(EXEC)+','+JSON.stringify(home)+');<\/script>';
-    var html=j.r.replace('<head>','<head>'+shim);
+    var html=j.r.replace('<head>','<head>'+HEAD+shim);
     document.open();document.write(html);document.close();
   })
   .catch(function(e){document.getElementById('m').innerHTML='לא הצלחתי לטעון את האפליקציה.<br>'+String(e&&e.message||e)+'<br><br><button onclick="location.reload()" style="font-size:18px;padding:10px 20px">לנסות שוב</button>'});
